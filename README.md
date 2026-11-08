@@ -1,8 +1,8 @@
-# Workforce Retention Risk Dashboard
+# ANCHOR: Workforce Retention Risk Application 
 
 ## Problem statement
 
-An organization wants to understand which employees and which working conditions are associated with people leaving, so that HR can start supportive retention conversations earlier. This project builds a tool that scores employees by estimated attrition risk and shows where in the workforce the risk is concentrated.
+An organization wants to understand which employees and which working conditions are associated with people leaving, so that HR can start supportive retention conversations earlier. StayWise scores employees by estimated attrition risk and shows where in the workforce the risk is concentrated.
 
 ## Objective
 
@@ -13,11 +13,11 @@ Take an employee data file and produce, for each employee, an estimated probabil
 A Python project with two parts:
 
 1. A pipeline (`python -m src.main`) that loads, validates and cleans the data, trains and compares four models, and saves the final model, the evaluation tables and a demo file.
-2. A Streamlit dashboard (`streamlit run app.py`) that loads the saved model, accepts an uploaded CSV, validates it, scores every employee and shows risk segments, hotspots by role and department, and a ranked list of flagged employees.
+2. A Streamlit dashboard (`streamlit run app.py`) that loads the saved model, accepts an uploaded CSV, validates it, scores every employee and shows risk segments, hotspots by role and department, a ranked list of flagged employees and a lookup for a single employee.
 
 The dashboard contains no machine learning logic. It only calls the scoring code in `src/predict.py`.
 
-![Dashboard](outputs/dashboard.png)
+![StayWise dashboard](outputs/dashboard.png)
 
 ## Who this is for
 
@@ -32,9 +32,9 @@ The dashboard contains no machine learning logic. It only calls the scoring code
 - Hotspots: average risk by job role, department and overtime
 - Filters by department, job role and overtime
 - Risk threshold slider that controls who is flagged
-- Ranked list of flagged employees with their main risk drivers
-- Download of the flagged list as CSV
-- A responsible-use notice and an About tab describing the model and its limits
+- Ranked list of flagged employees with their main risk drivers, with download as CSV
+- Employee lookup: type an employee number to see that person's risk estimate, risk level, how they compare with the rest of the workforce and their main risk drivers
+- A responsible-use notice at the top of the dashboard
 
 ## Data source
 
@@ -71,9 +71,9 @@ project/
 │   ├── features.py         preprocessing and train/test split
 │   ├── models.py           build, train, save and load models
 │   ├── evaluate.py         metrics, comparison, feature importance
-│   ├── predict.py          scoring, risk levels, risk drivers
+│   ├── predict.py          scoring, risk levels, risk drivers, employee lookup
 │   └── main.py             runs the full pipeline
-├── tests/                  31 pytest tests
+├── tests/                  35 pytest tests
 ├── data/                   employee.csv, demo_upload.csv
 ├── models/                 attrition_model.joblib
 ├── outputs/                model_comparison.csv, feature_importance.csv, dashboard.png, eda/
@@ -108,7 +108,7 @@ Start the dashboard (opens at http://localhost:8501):
 streamlit run app.py
 ```
 
-In the sidebar, upload a CSV or tick "Use demo file". The demo file contains the 294 held-out test employees without the Attrition column, so the demo does not score data the model trained on.
+In the sidebar, upload a CSV or tick "Use demo file". The demo file contains the 294 held-out test employees without the Attrition column, so the demo does not score data the model trained on. In the Employee lookup tab, try employee number 478.
 
 ## How to run the tests
 
@@ -116,13 +116,13 @@ In the sidebar, upload a CSV or tick "Use demo file". The demo file contains the
 python -m pytest -q
 ```
 
-Expected result: `31 passed`.
+Expected result: `35 passed`.
 
 ## Data workflow
 
 1. **Loading** (`data_loader.py`): checks that the file exists, is a CSV and has rows. Each failure raises a specific `DataLoadError`.
 2. **Validation** (`validation.py`): raises an error for missing columns, text in numeric columns and unexpected target values. It logs warnings for missing values, duplicate rows, and tenure columns that exceed `YearsAtCompany`. The real dataset passes with no warnings.
-3. **Cleaning** (`cleaning.py`): keeps the 30 model features, removes duplicates and incomplete rows, and converts Attrition to 1 (left) and 0 (stayed). `EmployeeCount`, `StandardHours` and `Over18` are dropped because they hold one value for every employee, and `EmployeeNumber` is dropped because it is only an ID.
+3. **Cleaning** (`cleaning.py`): keeps the 30 model features, removes duplicates and incomplete rows, and converts Attrition to 1 (left) and 0 (stayed). `EmployeeCount`, `StandardHours` and `Over18` are dropped because they hold one value for every employee, and `EmployeeNumber` is dropped because it is only an ID. The dashboard keeps it only to label results.
 4. **Features** (`features.py`): the 7 text columns are one-hot encoded with the first category dropped to avoid redundant columns, and the 23 numeric columns are standardised. Both steps are inside a scikit-learn pipeline, so they are learned from training data only, which prevents test data leaking into preprocessing. The satisfaction scales (1 to 4) are treated as numbers, which is a simplification.
 5. **Split:** 80% training, 20% test, stratified so both sets keep about 16% leavers, with a fixed random seed for reproducibility.
 
@@ -174,8 +174,8 @@ Overtime and frequent travel increase estimated risk, which agrees with the expl
 - **Custom exceptions and validation,** so bad files fail with a clear message instead of a traceback, in both the pipeline and the dashboard.
 - **Logging** to the screen and to `logs/pipeline.log`, so a run can be reviewed afterwards.
 - **A single saved pipeline** (preprocessing plus classifier), so uploaded files are encoded exactly like the training data.
-- **No machine learning code in `app.py`,** keeping the interface separate from the logic.
-- **31 tests** covering loading errors, validation, cleaning, the split (sizes, no overlap, class balance, reproducibility), model saving and loading, and scoring.
+- **No machine learning code in `app.py`,** keeping the interface separate from the logic. The employee lookup logic lives in `predict.py` and is tested there.
+- **35 tests** covering loading errors, validation, cleaning, the split (sizes, no overlap, class balance, reproducibility), model saving and loading, scoring and the employee lookup.
 - Classes and advanced Python features were not used where plain functions were enough.
 
 ## Limitations
@@ -189,7 +189,8 @@ Overtime and frequent travel increase estimated risk, which agrees with the expl
 - Risk cut-offs are not tuned, and the pay-rate columns (`DailyRate`, `HourlyRate`, `MonthlyRate`) were kept without testing whether they help.
 - Uploaded files must contain the same columns as the training data. A real company file would need column mapping first.
 - The dashboard re-scores the uploaded file each time a control changes, which is fine at this size but would need caching for large files.
-- The dashboard itself has no automated tests, only manual checks, including uploading bad files.
+- The dashboard screens themselves have no automated tests, only manual checks, including uploading bad files.
+- A score about a named person is sensitive. The tool is a prototype with no access control, so it is not suitable for real employee data as it stands.
 - No fairness audit has been done.
 
 ## Future improvements
@@ -201,3 +202,5 @@ Overtime and frequent travel increase estimated risk, which agrees with the expl
 - A group-level what-if view, for example the effect of reducing overtime in one role, presented as association, not cause.
 - An estimate of the cost of attrition for the high-risk group.
 - Caching the scoring step in the dashboard.
+- Access control before any use with real employee data.
+

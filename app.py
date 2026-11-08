@@ -4,13 +4,13 @@ import streamlit as st
 from src import config
 from src.exceptions import DataValidationError, ModelError
 from src.models import load_model
-from src.predict import score_employees
+from src.predict import get_employee_record, identifier_column, score_employees
 
 RISK_ORDER = ["Low", "Medium", "High"]
 RISK_COLORS = {"Low": "#2e9e5b", "Medium": "#e6a100", "High": "#d64545"}
 
 st.set_page_config(
-    page_title="Workforce Retention Risk",
+    page_title="ANCHOR",
     page_icon="📊",
     layout="wide",
 )
@@ -96,7 +96,8 @@ def show_hotspot(df: pd.DataFrame, column: str, title: str) -> None:
     )
 
 
-st.title("📊 Workforce Retention Risk Dashboard")
+st.title("📊 ANCHOR " \
+"Workforce Retention Risk Application")
 st.caption(
     "Find where attrition risk is concentrated and which employees may benefit "
     "from a supportive retention conversation."
@@ -190,9 +191,15 @@ col2.metric("High risk", high_count)
 col3.metric("Average risk", f"{filtered['RiskProbability'].mean():.1%}")
 col4.metric(f"Flagged at {threshold:.0%}", len(flagged))
 
-overview_tab, hotspots_tab, employees_tab, about_tab = st.tabs(
-    ["📈 Overview", "🔥 Hotspots", "👥 At-risk employees", "ℹ️ About this tool"]
+overview_tab, hotspots_tab, employees_tab, lookup_tab = st.tabs(
+    [
+        "📈 Overview",
+        "🔥 Hotspots",
+        "👥 At-risk employees",
+        "🔍 Employee lookup",
+    ]
 )
+
 
 with overview_tab:
     st.subheader("Risk segments")
@@ -240,28 +247,42 @@ with employees_tab:
             "text/csv",
         )
 
-with about_tab:
-    st.subheader("How to read these results")
-    st.markdown(
-        "- **Data:** the IBM HR Analytics dataset, which is synthetic and "
-        "published for teaching. This is a working prototype showing how the "
-        "tool would run on a company's own data, not a finding about real "
-        "workforce behaviour.\n"
-        "- **Model:** logistic regression. On held-out test data it ranks "
-        "employees well (ROC AUC about 0.80), but at a 50% cut-off it finds "
-        "about a third of actual leavers (recall 0.34, precision 0.64).\n"
-        "- **Main risk drivers:** features whose value for that employee pushes "
-        "the estimate above the average, for example overtime, frequent travel, "
-        "or low satisfaction. They describe the model, not the cause of anyone "
-        "leaving.\n"
-        "- **Association, not causation:** patterns in the data do not prove "
-        "that changing one factor will change an outcome.\n"
-        "- **Appropriate use:** prioritising supportive conversations. "
-        "Not appropriate for promotion, pay or dismissal decisions."
-    )
-    if config.MODEL_COMPARISON_FILE.exists():
-        st.subheader("Model comparison (held-out test set)")
-        st.dataframe(
-            pd.read_csv(config.MODEL_COMPARISON_FILE, index_col=0),
-            use_container_width=True,
-        )
+with lookup_tab:
+    st.subheader("Look up one employee")
+    id_column = identifier_column(scored)
+    entered = st.text_input(f"Enter {id_column}")
+
+    if not entered.strip():
+        st.info(f"Type an {id_column} above to see that employee's estimate.")
+    else:
+        try:
+            record = get_employee_record(scored, int(entered.strip()))
+        except ValueError:
+            st.warning(
+                f"No employee with {id_column} '{entered}' was found in this file. "
+                "Enter a whole number that appears in the file."
+            )
+        else:
+            left, middle, right = st.columns(3)
+            left.metric("Risk estimate", f"{record['RiskProbability']:.1%}")
+            middle.metric("Risk level", record["RiskLevel"])
+            right.metric("Higher than", f"{record['RiskPercentile']:.0%} of employees")
+
+            st.progress(float(record["RiskProbability"]))
+            st.markdown(
+                f"**Department:** {record['Department']}  \n"
+                f"**Job role:** {record['JobRole']}  \n"
+                f"**Overtime:** {record['OverTime']}  \n"
+                f"**Company average risk:** {record['CompanyAverageRisk']:.1%}"
+            )
+            st.markdown(
+                f"**Main risk drivers:** {record['TopRiskDrivers'] or 'None above average'}"
+            )
+            st.caption(
+                "This is a statistical estimate based on patterns in past data, not a "
+                "prediction about this person. Use it to start a supportive "
+                "conversation, never to make decisions about them."
+            )
+
+
+   

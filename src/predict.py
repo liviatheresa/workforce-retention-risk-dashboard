@@ -61,3 +61,20 @@ def score_employees(raw: pd.DataFrame, model: Pipeline) -> pd.DataFrame:
 
     logger.info("Scored %d employees", len(result))
     return result.sort_values("RiskProbability", ascending=False).reset_index(drop=True)
+
+def identifier_column(scored: pd.DataFrame) -> str:
+    return "EmployeeNumber" if "EmployeeNumber" in scored.columns else "Row"
+
+
+def get_employee_record(scored: pd.DataFrame, identifier) -> dict:
+    column = identifier_column(scored)
+    matches = scored[scored[column] == identifier]
+    if matches.empty:
+        raise ValueError(f"Employee not found: {identifier}")
+
+    record = matches.iloc[0].to_dict()
+    record["RiskPercentile"] = float(
+        (scored["RiskProbability"] < record["RiskProbability"]).mean()
+    )
+    record["CompanyAverageRisk"] = float(scored["RiskProbability"].mean())
+    return record

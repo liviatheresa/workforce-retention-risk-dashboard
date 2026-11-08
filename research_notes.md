@@ -1,4 +1,4 @@
-# Research Notes
+# Research Notes: ANCHOR
 
 Concepts I had to understand beyond the earlier coursework while building this project.
 
@@ -47,18 +47,26 @@ Concepts I had to understand beyond the earlier coursework while building this p
 - **What I needed to understand:** how to show which factors raise one employee's risk.
 - **What I researched:** how logistic regression combines features into a score.
 - **What I learned:** each feature's contribution is its coefficient times the employee's scaled value, so the largest positive contributions are the top drivers.
-- **How I applied it:** `compute_contributions` and `top_risk_drivers` in `predict.py`.
+- **How I applied it:** `compute_contributions` and `top_risk_drivers` in `predict.py`, which feed the ranked list and the employee lookup.
 - **Why:** it explains the model's estimate, not why someone leaves. These are associations, not causes.
 
-## 7. Defensive programming and testing
+## 7. Showing one person's score in context
+
+- **What I needed to understand:** a single probability such as 62% means little on its own, and a score about a named person is sensitive.
+- **What I researched:** percentile ranks, and responsible-use practice for individual-level predictions.
+- **What I learned:** comparing a person with the rest of the workforce (the share of employees with a lower estimate, plus the company average) gives the number context. Individual scores also need clear limits on how they can be used.
+- **How I applied it:** `get_employee_record` in `predict.py` returns the percentile and company average, and the lookup tab shows a caption that the score is an estimate to start a supportive conversation, never a basis for decisions about the person. The lookup rejects unknown or non-numeric input with a clear message.
+- **Why:** it keeps the logic testable outside the interface, and it matches the project's responsible-use framing. The tool has no access control, so it is a prototype and not suitable for real employee data as it stands.
+
+## 8. Defensive programming and testing
 
 - **What I needed to understand:** how to make the program fail clearly and prove it works.
 - **What I researched:** custom exceptions, `pytest.raises`, fixtures and `tmp_path`.
 - **What I learned:** failures should have specific names and clear messages, and tests should cover bad input as well as good input.
-- **How I applied it:** `exceptions.py`, validation in the loader and the dashboard, and 31 tests using a small fake dataset in `conftest.py`.
+- **How I applied it:** `exceptions.py`, validation in the loader and the dashboard, and 35 tests using a small fake dataset in `conftest.py`.
 - **Why:** an uploaded file from a real company will not always be clean.
 
-## 8. IQR outlier checks (from the earlier exploratory analysis)
+## 9. IQR outlier checks (from the earlier exploratory analysis)
 
 - **What I researched:** the interquartile range method for finding outliers.
 - **What I learned:** the IQR rule flags many valid values in discrete columns such as `TrainingTimesLastYear`, so I documented this as a limitation and did not remove rows.
