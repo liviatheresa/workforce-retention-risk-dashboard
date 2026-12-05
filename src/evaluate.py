@@ -7,6 +7,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
+from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.pipeline import Pipeline
 
 from src import config
@@ -60,3 +61,34 @@ def feature_importance_table(model: Pipeline) -> pd.DataFrame:
     table = pd.DataFrame({"Feature": names, "Coefficient": coefficients.round(3)})
     order = table["Coefficient"].abs().sort_values(ascending=False).index
     return table.loc[order].reset_index(drop=True)
+
+
+def cross_validate_models(
+    models: dict[str, Pipeline], X: pd.DataFrame, y: pd.Series
+) -> pd.DataFrame:
+    """Stratified k-fold results (mean and standard deviation) for each model.
+
+    The single 80/20 split has only 47 leavers in its test set, so these
+    numbers show how much the metrics move from split to split.
+    """
+    folds = StratifiedKFold(
+        n_splits=config.CROSS_VALIDATION_FOLDS,
+        shuffle=True,
+        random_state=config.RANDOM_SEED,
+    )
+    scoring = {"ROC AUC": "roc_auc", "Precision (Left)": "precision", "Recall (Left)": "recall"}
+    rows = {}
+    for name, model in models.items():
+        scores = cross_validate(model, X, y, cv=folds, scoring=scoring)
+        row = {}
+        for label in scoring:
+            values = scores[f"test_{label}"]
+            row[f"{label} mean"] = values.mean()
+            row[f"{label} std"] = values.std()
+        rows[name] = row
+    table = pd.DataFrame(rows).T.round(3)
+
+    config.OUTPUTS_DIR.mkdir(exist_ok=True)
+    table.to_csv(config.CROSS_VALIDATION_FILE)
+    logger.info("Saved cross-validation results to %s", config.CROSS_VALIDATION_FILE)
+    return table

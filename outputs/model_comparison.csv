@@ -1,5 +1,5 @@
 ,Accuracy,Precision (Left),Recall (Left),F1 (Left),ROC AUC
-Logistic Regression,0.864,0.64,0.34,0.444,0.801
-Logistic Regression (Balanced),0.762,0.368,0.681,0.478,0.799
-Random Forest,0.83,0.364,0.085,0.138,0.804
-Random Forest (Balanced),0.827,0.429,0.255,0.32,0.784
+Logistic Regression,0.871,0.696,0.34,0.457,0.793
+Logistic Regression (Balanced),0.765,0.366,0.638,0.465,0.782
+Random Forest,0.837,0.455,0.106,0.172,0.779
+Random Forest (Balanced),0.823,0.414,0.255,0.316,0.771

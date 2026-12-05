@@ -1,0 +1,5 @@
+,ROC AUC mean,ROC AUC std,Precision (Left) mean,Precision (Left) std,Recall (Left) mean,Recall (Left) std
+Logistic Regression,0.822,0.026,0.724,0.07,0.401,0.046
+Logistic Regression (Balanced),0.818,0.028,0.361,0.037,0.713,0.029
+Random Forest,0.805,0.029,0.83,0.14,0.143,0.027
+Random Forest (Balanced),0.799,0.031,0.555,0.063,0.342,0.034

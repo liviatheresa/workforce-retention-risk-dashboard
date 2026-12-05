@@ -14,7 +14,19 @@ TARGET_COLUMN = "Attrition"
 COLUMNS_TO_DROP = ["EmployeeCount", "StandardHours", "Over18", "EmployeeNumber"]
 TARGET_MAPPING = {"No": 0, "Yes": 1}
 
-CATEGORICAL_COLUMNS = [
+# Attributes that must not drive scores about people. They stay in the raw
+# file so the dashboard's fairness view can compare scores across groups, but
+# the model never sees them unless this switch is turned on (for comparison only).
+PROTECTED_COLUMNS = ["Age", "Gender", "MaritalStatus"]
+USE_PROTECTED_FEATURES = False
+
+# Columns carried into the scored table so the dashboard can show context
+# (cost estimates, hotspots). They are already model inputs.
+CONTEXT_COLUMNS = [
+    "BusinessTravel", "MonthlyIncome", "PerformanceRating", "YearsSinceLastPromotion",
+]
+
+_CANDIDATE_CATEGORICAL_COLUMNS = [
     "BusinessTravel",
     "Department",
     "EducationField",
@@ -24,7 +36,7 @@ CATEGORICAL_COLUMNS = [
     "OverTime",
 ]
 
-FEATURE_COLUMNS = [
+_CANDIDATE_FEATURE_COLUMNS = [
     "Age", "BusinessTravel", "DailyRate", "Department", "DistanceFromHome",
     "Education", "EducationField", "EnvironmentSatisfaction", "Gender",
     "HourlyRate", "JobInvolvement", "JobLevel", "JobRole", "JobSatisfaction",
@@ -35,7 +47,18 @@ FEATURE_COLUMNS = [
     "YearsInCurrentRole", "YearsSinceLastPromotion", "YearsWithCurrManager",
 ]
 
+
+
+def _allowed(columns):
+    return [c for c in columns if USE_PROTECTED_FEATURES or c not in PROTECTED_COLUMNS]
+
+
+CATEGORICAL_COLUMNS = _allowed(_CANDIDATE_CATEGORICAL_COLUMNS)
+FEATURE_COLUMNS = _allowed(_CANDIDATE_FEATURE_COLUMNS)
 NUMERIC_COLUMNS = [c for c in FEATURE_COLUMNS if c not in CATEGORICAL_COLUMNS]
+
+CROSS_VALIDATION_FOLDS = 5
+CROSS_VALIDATION_FILE = OUTPUTS_DIR / "cross_validation.csv"
 
 LOGREG_MAX_ITER = 1000
 RF_N_ESTIMATORS = 200

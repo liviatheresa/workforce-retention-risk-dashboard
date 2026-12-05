@@ -20,7 +20,7 @@ def test_extra_columns_are_removed(sample_df):
 
 def test_rows_with_missing_values_are_removed(sample_df):
     broken = sample_df.copy()
-    broken.loc[0, "Age"] = None
+    broken.loc[0, "MonthlyIncome"] = None
     assert len(clean_data(broken)) == len(sample_df) - 1
 
 

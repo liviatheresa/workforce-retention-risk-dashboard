@@ -55,9 +55,17 @@ def score_employees(raw: pd.DataFrame, model: Pipeline) -> pd.DataFrame:
     result["Department"] = features["Department"]
     result["JobRole"] = features["JobRole"]
     result["OverTime"] = features["OverTime"]
+    for column in config.CONTEXT_COLUMNS:
+        result[column] = features[column]
     result["RiskProbability"] = probabilities.round(3)
     result["RiskLevel"] = [assign_risk_level(p) for p in probabilities]
     result["TopRiskDrivers"] = top_risk_drivers(contributions)
+
+    # Protected attributes are attached only for the dashboard's fairness view.
+    # They are read from the raw file and never used as model input.
+    for column in config.PROTECTED_COLUMNS:
+        if column in raw.columns:
+            result[column] = raw.loc[features.index, column]
 
     logger.info("Scored %d employees", len(result))
     return result.sort_values("RiskProbability", ascending=False).reset_index(drop=True)

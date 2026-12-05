@@ -1,45 +1,41 @@
 Feature,Coefficient
-OverTime_Yes,1.728
-Department_Research & Development,-1.297
-BusinessTravel_Travel_Frequently,1.274
-JobRole_Laboratory Technician,1.204
-EducationField_Other,-1.125
-JobRole_Research Director,-0.895
-EducationField_Medical,-0.744
-JobRole_Sales Representative,0.693
-EducationField_Life Sciences,-0.558
-MaritalStatus_Single,0.528
-TotalWorkingYears,-0.51
-YearsSinceLastPromotion,0.509
-NumCompaniesWorked,0.466
-EnvironmentSatisfaction,-0.454
-BusinessTravel_Travel_Rarely,0.415
-Age,-0.404
-JobSatisfaction,-0.402
-YearsWithCurrManager,-0.383
-DistanceFromHome,0.361
-JobInvolvement,-0.344
-StockOptionLevel,-0.324
-YearsInCurrentRole,-0.322
-Department_Sales,-0.321
-JobRole_Human Resources,-0.32
-EducationField_Marketing,-0.314
-WorkLifeBalance,-0.294
-RelationshipSatisfaction,-0.27
-JobRole_Sales Executive,-0.262
-Gender_Male,0.223
-JobLevel,0.19
-DailyRate,-0.171
-TrainingTimesLastYear,-0.166
-JobRole_Manufacturing Director,-0.164
-JobRole_Manager,-0.156
-YearsAtCompany,0.156
-PercentSalaryHike,-0.134
-MonthlyIncome,-0.107
-PerformanceRating,0.092
-MaritalStatus_Married,-0.077
-EducationField_Technical Degree,-0.041
-MonthlyRate,0.015
-Education,0.012
-HourlyRate,-0.012
-JobRole_Research Scientist,-0.009
+OverTime_Yes,1.674
+JobRole_Laboratory Technician,1.276
+BusinessTravel_Travel_Frequently,1.265
+Department_Research & Development,-1.217
+EducationField_Other,-1.174
+JobRole_Research Director,-0.958
+TotalWorkingYears,-0.845
+JobRole_Sales Representative,0.801
+EducationField_Medical,-0.69
+StockOptionLevel,-0.541
+EducationField_Life Sciences,-0.541
+YearsSinceLastPromotion,0.472
+EnvironmentSatisfaction,-0.458
+BusinessTravel_Travel_Rarely,0.412
+NumCompaniesWorked,0.4
+JobSatisfaction,-0.396
+JobInvolvement,-0.366
+DistanceFromHome,0.354
+YearsInCurrentRole,-0.345
+JobRole_Human Resources,-0.343
+YearsWithCurrManager,-0.335
+EducationField_Marketing,-0.322
+RelationshipSatisfaction,-0.279
+WorkLifeBalance,-0.272
+Department_Sales,-0.253
+JobRole_Sales Executive,-0.25
+JobLevel,0.24
+JobRole_Manufacturing Director,-0.21
+JobRole_Manager,-0.207
+YearsAtCompany,0.206
+DailyRate,-0.183
+TrainingTimesLastYear,-0.159
+PercentSalaryHike,-0.14
+MonthlyIncome,-0.091
+PerformanceRating,0.083
+JobRole_Research Scientist,0.068
+HourlyRate,-0.029
+Education,-0.028
+EducationField_Technical Degree,-0.007
+MonthlyRate,0.007

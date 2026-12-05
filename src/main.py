@@ -6,6 +6,7 @@ from src.data_loader import load_data
 from src.evaluate import (
     compare_models,
     confusion_matrix_table,
+    cross_validate_models,
     feature_importance_table,
 )
 from src.exceptions import DataLoadError, DataValidationError
@@ -20,12 +21,26 @@ logger = get_logger(__name__)
 def run_pipeline() -> None:
     raw = load_data()
     validate_dataframe(raw)
+    logger.info(
+        "Protected attributes %s are %s model inputs",
+        config.PROTECTED_COLUMNS,
+        "USED as" if config.USE_PROTECTED_FEATURES else "excluded from",
+    )
     cleaned = clean_data(raw)
     X_train, X_test, y_train, y_test = split_data(cleaned)
 
     models = train_models(X_train, y_train)
     comparison = compare_models(models, X_test, y_test)
     logger.info("Model comparison:\n%s", comparison.to_string())
+
+    cross_validation = cross_validate_models(
+        models, cleaned[config.FEATURE_COLUMNS], cleaned[config.TARGET_COLUMN]
+    )
+    logger.info(
+        "%d-fold cross-validation:\n%s",
+        config.CROSS_VALIDATION_FOLDS,
+        cross_validation.to_string(),
+    )
 
     final_model = models[config.FINAL_MODEL_NAME]
     logger.info("Final model: %s", config.FINAL_MODEL_NAME)

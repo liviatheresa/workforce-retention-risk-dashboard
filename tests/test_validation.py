@@ -16,8 +16,8 @@ def test_missing_column_raises(sample_df):
 
 def test_text_in_numeric_column_raises(sample_df):
     broken = sample_df.copy()
-    broken["Age"] = broken["Age"].astype(str)
-    broken.loc[0, "Age"] = "thirty"
+    broken["MonthlyIncome"] = broken["MonthlyIncome"].astype(str)
+    broken.loc[0, "MonthlyIncome"] = "thirty"
     with pytest.raises(DataValidationError, match="should be numeric"):
         validate_dataframe(broken)
 
@@ -44,7 +44,7 @@ def test_inconsistent_tenure_gives_warning(sample_df):
 
 def test_missing_values_give_warning(sample_df):
     broken = sample_df.copy()
-    broken.loc[0, "Age"] = None
+    broken.loc[0, "MonthlyIncome"] = None
     warnings = validate_dataframe(broken)
     assert any("Missing values" in message for message in warnings)
 
