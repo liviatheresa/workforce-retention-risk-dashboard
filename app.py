@@ -9,6 +9,7 @@ import streamlit as st
 
 from src import config, ui
 from src.exceptions import DataValidationError, ModelError
+from src.file_io import read_table, to_excel_bytes
 from src.insights import (
     add_cost_columns,
     group_summary,
@@ -74,18 +75,6 @@ def audit(role: str, action: str, detail: str) -> None:
 @st.cache_resource
 def get_model():
     return load_model()
-
-
-def read_csv_source(source) -> pd.DataFrame:
-    if hasattr(source, "seek"):
-        source.seek(0)
-    try:
-        df = pd.read_csv(source)
-    except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError) as error:
-        raise DataValidationError("The file could not be read as a CSV.") from error
-    if df.empty:
-        raise DataValidationError("The file has no data rows.")
-    return df
 
 
 def colour_level(value: str) -> str:
@@ -179,9 +168,9 @@ except ModelError as error:
 # ---------- data selection ----------
 
 with st.sidebar.expander("Data", expanded=True):
-    uploaded = st.file_uploader("Employee CSV", type="csv")
+    uploaded = st.file_uploader("Employee file (CSV or Excel)", type=["csv", "xlsx"])
     use_demo = st.checkbox("Use demo file (294 employees)", key="use_demo")
-    previous_file = st.file_uploader("Previous snapshot (optional, for trends)", type="csv")
+    previous_file = st.file_uploader("Previous snapshot (optional, for trends)", type=["csv", "xlsx"])
 
 if uploaded is not None:
     source = uploaded
@@ -204,7 +193,7 @@ else:
     st.stop()
 
 try:
-    raw = read_csv_source(source)
+    raw = read_table(source)
     scored = score_employees(raw, model)
 except DataValidationError as error:
     st.error(f"Could not process this file: {error}")
@@ -317,7 +306,7 @@ with tabs["Overview"]:
     if previous_file is not None:
         st.subheader("Change since the previous snapshot")
         try:
-            previous = score_employees(read_csv_source(previous_file), model)
+            previous = score_employees(read_table(previous_file), model)
             now = filtered.groupby("Department")["RiskProbability"].mean().rename("Now")
             before = previous.groupby("Department")["RiskProbability"].mean().rename("Before")
             trend = pd.concat([before, now], axis=1).dropna()
@@ -390,13 +379,22 @@ if is_hr:
         else:
             ranked = flagged.sort_values(sort_column, ascending=False)
             show_employee_table(ranked, id_column)
-            if st.download_button(
-                "Download flagged employees (CSV)",
-                export_columns(ranked, id_column).to_csv(index=False).encode("utf-8"),
+            export = export_columns(ranked, id_column)
+            csv_col, excel_col, _ = st.columns([1, 1, 2])
+            if csv_col.download_button(
+                "Download as CSV",
+                export.to_csv(index=False).encode("utf-8"),
                 "flagged_employees.csv",
                 "text/csv",
             ):
-                audit(role, "download_flagged", f"{len(ranked)} rows")
+                audit(role, "download_flagged_csv", f"{len(ranked)} rows")
+            if excel_col.download_button(
+                "Download as Excel",
+                to_excel_bytes(export),
+                "flagged_employees.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ):
+                audit(role, "download_flagged_excel", f"{len(ranked)} rows")
 
     with tabs["Employee lookup"]:
         st.subheader("Look up one employee")

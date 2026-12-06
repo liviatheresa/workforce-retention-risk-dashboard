@@ -171,7 +171,7 @@ def risk_profile(probability: float, level: str, caption: str) -> None:
 
 def welcome() -> None:
     steps = [
-        ("1", "Add your data", "Upload a CSV with the same columns as the IBM HR dataset, or use the demo file."),
+        ("1", "Add your data", "Upload a CSV or Excel file , or use the demo file."),
         ("2", "Set who to flag", "Choose a risk threshold and your own cost assumptions in the sidebar."),
         ("3", "Plan conversations", "Review hotspots, the flagged list and suggested topics for each employee."),
     ]
