@@ -1,7 +1,7 @@
 ANCHOR: Workforce Retention Risk Application
 Problem statement
 
-An organization wants to understand which employees and which working conditions are associated with people leaving, so that HR can start supportive retention conversations earlier. StayWise scores employees by estimated attrition risk and shows where in the workforce the risk is concentrated.
+An organization wants to understand which employees and which working conditions are associated with people leaving, so that HR can start supportive retention conversations earlier. Anchor scores employees by estimated attrition risk and shows where in the workforce the risk is concentrated.
 
 Objective
 
@@ -16,7 +16,7 @@ A Streamlit dashboard (streamlit run app.py) that loads the saved model, accepts
 
 The dashboard contains no machine learning logic. It only calls the scoring code in src/predict.py and the cost and playbook helpers in src/insights.py.
 
-StayWise dashboard
+Anchor dashboard
 
 Who this is for
 HR analysts (main users): review where risk is concentrated and prepare retention plans.
