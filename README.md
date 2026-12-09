@@ -1,4 +1,5 @@
 ANCHOR: Workforce Retention Risk Application
+
 Problem statement
 
 An organization wants to understand which employees and which working conditions are associated with people leaving, so that HR can start supportive retention conversations earlier. Anchor scores employees by estimated attrition risk and shows where in the workforce the risk is concentrated.
